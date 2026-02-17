@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mr Ahmad Prompts</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            --primary: #2979ff;
+            --primary-dark: #1565c0;
+            --bg-color: #050505;
+            --surface: #121212;
+            --surface-2: #1e1e1e;
+            --text-main: #ffffff;
+            --text-sec: #a0a0a0;
+            --border: #2a2a2a;
+            --glass: rgba(30, 30, 30, 0.7);
+            --toast-bg: #333;
+            --danger: #ef4444;
+            --success: #10b981;
+            --nav-height: 60px;
+            --header-height: 60px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow: hidden; /* App-like feel */
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* --- Layout --- */
+        #app {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+        }
+
+        /* Header */
+        header {
+            height: var(--header-height);
+            background: rgba(5, 5, 5, 0.9);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            border-bottom: 1px solid var(--border);
+            z-index: 50;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+        }
+
+        .header-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            background: linear-gradient(45deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .icon-btn:active {
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* Main Content Area */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            margin-top: var(--header-height);
+            margin-bottom: var(--nav-height);
+            padding: 16px;
+            scroll-behavior: smooth;
+        }
+
+        /* Views */
+        .view {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Post Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+        }
+
+        .card-img-container {
+            width: 100%;
+            height: 200px;
+            background: var(--surface-2);
+            position: relative;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 12px 16px;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-meta {
+            font-size: 0.8rem;
+            color: var(--text-sec);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .save-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 2;
+        }
+        
+        .save-btn.saved i {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        /* Detail View */
+        .detail-container {
+            padding-bottom: 40px;
+        }
+        .detail-img {
+            width: 100%;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            max-height: 400px;
+            object-fit: contain;
+            background: var(--surface-2);
+        }
+        .prompt-box {
+            background: var(--surface-2);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin: 16px 0;
+            position: relative;
+        }
+        .prompt-text {
+            color: var(--text-sec);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            word-wrap: break-word;
+        }
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .btn {
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            transition: opacity 0.2s;
+        }
+        .btn:active { opacity: 0.7; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-block { width: 100%; }
+
+        /* Auth Forms */
+        .auth-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 400px;
+            margin: 40px auto;
+            text-align: center;
+        }
+        .input-group {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .input-group input {
+            background: transparent;
+            border: none;
+            color: white;
+            flex: 1;
+            outline: none;
+            font-size: 1rem;
+        }
+        .link-text { color: var(--primary); cursor: pointer; font-size: 0.9rem; }
+
+        /* Profile */
+        .profile-header {
+            text-align: center;
+            padding: 20px 0;
+        }
+        .avatar-circle {
+            width: 80px;
+            height: 80px;
+            background: var(--surface-2);
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        .setting-item {
+            background: var(--surface);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Bottom Nav */
+        nav {
+            height: var(--nav-height);
+            background: rgba(18, 18, 18, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            z-index: 50;
+        }
+        .nav-item {
+            color: var(--text-sec);
+            text-align: center;
+            font-size: 0.7rem;
+            cursor: pointer;
+            padding: 8px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .nav-item i { font-size: 1.4rem; transition: transform 0.2s; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item.active i { transform: translateY(-2px); }
+
+        /* Search Bar */
+        .search-bar {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            width: 100%;
+            background: var(--surface);
+            padding: 12px;
+            z-index: 40;
+            border-bottom: 1px solid var(--border);
+            transform: translateY(-100%);
+            transition: transform 0.3s ease;
+        }
+        .search-bar.show { transform: translateY(0); }
+        
+        /* Drawer */
+        .drawer-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 99;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+        
+        .drawer {
+            position: fixed;
+            top: 0; left: 0;
+            width: 280px;
+            height: 100%;
+            background: var(--surface);
+            z-index: 100;
+            transform: translateX(-100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+        }
+        .drawer.open { transform: translateX(0); }
+        .drawer-header {
+            padding: 24px 16px;
+            background: linear-gradient(135deg, var(--surface-2), #000);
+            border-bottom: 1px solid var(--border);
+        }
+        .drawer-menu {
+            flex: 1;
+            padding: 16px 0;
+            overflow-y: auto;
+        }
+        .drawer-item {
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .drawer-item:hover { background: rgba(255,255,255,0.05); }
+        .social-links {
+            display: flex;
+            justify-content: space-evenly;
+            padding: 20px 0;
+            border-top: 1px solid var(--border);
+        }
+        .social-icon { color: var(--text-sec); font-size: 1.5rem; text-decoration: none; }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--toast-bg);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 200;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            white-space: nowrap;
+        }
+        #toast.show { opacity: 1; }
+
+        /* Text Page */
+        .text-page-content {
+            line-height: 1.6;
+            color: var(--text-sec);
+        }
+        .text-page-content h3 { color: var(--text-main); margin-bottom: 10px; margin-top: 20px; }
+
+        /* Utility */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .skeleton {
+            background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 4px;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- Header -->
+    <header>
+        <button class="icon-btn" id="menu-btn"><i class="ph ph-list"></i></button>
+        <div class="header-title">Mr Ahmad Prompts</div>
+        <button class="icon-btn" id="search-toggle-btn"><i class="ph ph-magnifying-glass"></i></button>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-bar" id="search-bar">
+        <div class="input-group">
+            <i class="ph ph-magnifying-glass" style="color: var(--text-sec);"></i>
+            <input type="text" id="search-input" placeholder="Search prompts...">
+            <i class="ph ph-x" id="search-clear" style="color: var(--text-sec); cursor: pointer;"></i>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main id="main-container">
+        <!-- View: Home -->
+        <div id="view-home" class="view active">
+            <div id="home-loader" class="text-center" style="margin-top: 20px;">
+                <div class="skeleton" style="height: 200px; width: 100%; margin-bottom: 10px;"></div>
+                <div class="skeleton" style="height: 20px; width: 60%; margin-bottom: 10px;"></div>
+            </div>
+            <div id="home-list"></div>
+            <div id="home-empty" class="text-center hidden" style="margin-top: 40px; color: var(--text-sec);">
+                <i class="ph ph-tray" style="font-size: 3rem; margin-bottom: 10px;"></i>
+                <p>No posts yet.</p>
+            </div>
+        </div>
+
+        <!-- View: Trending -->
+        <div id="view-trending" class="view">
+            <h2 style="margin-bottom: 16px; font-size: 1.2rem;">Trending Now</h2>
+            <div id="trending-loader" class="text-center">
+                 <div class="skeleton" style="height: 200px; width: 100%; margin-bottom: 10px;"></div>
+            </div>
+            <div id="trending-list"></div>
+            <div id="trending-empty" class="text-center hidden" style="margin-top: 40px; color: var(--text-sec);">
+                <p>No trending posts yet.</p>
+            </div>
+        </div>
+
+        <!-- View: Saved -->
+        <div id="view-saved" class="view">
+            <!-- Auth UI (if not logged in) -->
+            <div id="auth-ui" class="hidden">
+                <div class="auth-container">
+                    <i class="ph ph-lock-key" style="font-size: 3rem; color: var(--primary);"></i>
+                    <h3>Login Required</h3>
+                    <p style="color: var(--text-sec); margin-bottom: 20px;">Save your favorite prompts and access them anywhere.</p>
+                    
+                    <div id="login-form">
+                        <div class="input-group">
+                            <i class="ph ph-envelope"></i>
+                            <input type="email" id="login-email" placeholder="Email">
+                        </div>
+                        <div class="input-group" style="margin-top: 10px;">
+                            <i class="ph ph-key"></i>
+                            <input type="password" id="login-password" placeholder="Password">
+                        </div>
+                        <button class="btn btn-primary btn-block" style="margin-top: 16px;" id="btn-login">Login</button>
+                        <p style="margin-top: 16px;">Don't have an account? <span class="link-text" onclick="toggleAuthMode('signup')">Sign Up</span></p>
+                    </div>
+
+                    <div id="signup-form" class="hidden">
+                         <div class="input-group">
+                            <i class="ph ph-user"></i>
+                            <input type="text" id="signup-name" placeholder="Full Name">
+                        </div>
+                        <div class="input-group" style="margin-top: 10px;">
+                            <i class="ph ph-envelope"></i>
+                            <input type="email" id="signup-email" placeholder="Email">
+                        </div>
+                        <div class="input-group" style="margin-top: 10px;">
+                            <i class="ph ph-key"></i>
+                            <input type="password" id="signup-password" placeholder="Password (min 6 chars)">
+                        </div>
+                        <button class="btn btn-primary btn-block" style="margin-top: 16px;" id="btn-signup">Sign Up</button>
+                        <p style="margin-top: 16px;">Already have an account? <span class="link-text" onclick="toggleAuthMode('login')">Login</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Saved List (if logged in) -->
+            <div id="saved-content" class="hidden">
+                <h2 style="margin-bottom: 16px; font-size: 1.2rem;">My Saved Prompts</h2>
+                <div id="saved-list"></div>
+                <div id="saved-empty" class="text-center hidden" style="margin-top: 40px; color: var(--text-sec);">
+                    <i class="ph ph-bookmark-simple" style="font-size: 3rem; margin-bottom: 10px;"></i>
+                    <p>You haven't saved any prompts yet.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- View: Profile -->
+        <div id="view-profile" class="view">
+            <!-- If Logged In -->
+            <div id="profile-logged-in" class="hidden">
+                <div class="profile-header">
+                    <div class="avatar-circle">
+                        <i class="ph ph-user"></i>
+                    </div>
+                    <h2 id="profile-name-display">User Name</h2>
+                    <p id="profile-email-display" style="color: var(--text-sec); font-size: 0.9rem;">user@example.com</p>
+                </div>
+
+                <div class="setting-item">
+                    <span>Change Name</span>
+                    <button class="btn btn-outline" style="padding: 6px 12px; font-size: 0.8rem;" id="btn-edit-name">Edit</button>
+                </div>
+
+                <div class="setting-item">
+                    <span>Theme</span>
+                    <button class="btn btn-outline" style="padding: 6px 12px; font-size: 0.8rem;" id="btn-toggle-theme">Toggle</button>
+                </div>
+
+                <button class="btn btn-outline btn-block" style="margin-top: 20px; border-color: var(--danger); color: var(--danger);" id="btn-logout">
+                    <i class="ph ph-sign-out"></i> Logout
+                </button>
+            </div>
+
+            <!-- If Not Logged In -->
+            <div id="profile-logged-out" class="hidden text-center" style="margin-top: 60px;">
+                <i class="ph ph-user-circle" style="font-size: 4rem; color: var(--text-sec);"></i>
+                <h3 style="margin-top: 16px;">Guest User</h3>
+                <p style="color: var(--text-sec); margin-bottom: 24px;">Login to manage your profile and settings.</p>
+                <button class="btn btn-primary" onclick="switchTab('saved')">Go to Login</button>
+            </div>
+        </div>
+
+        <!-- View: Detail -->
+        <div id="view-detail" class="view">
+            <button class="btn" style="padding-left:0; color: var(--text-sec); margin-bottom: 10px;" id="btn-back">
+                <i class="ph ph-arrow-left"></i> Back
+            </button>
+            <div id="detail-content" class="detail-container">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+
+        <!-- View: Text Page (Privacy etc) -->
+        <div id="view-text" class="view">
+             <button class="btn" style="padding-left:0; color: var(--text-sec); margin-bottom: 10px;" id="btn-back-text">
+                <i class="ph ph-arrow-left"></i> Back
+            </button>
+            <h2 id="text-page-title" style="margin-bottom: 16px;">Title</h2>
+            <div id="text-page-body" class="text-page-content"></div>
+        </div>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav>
+        <div class="nav-item active" onclick="switchTab('home')">
+            <i class="ph ph-house"></i>
+            <span>Home</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('trending')">
+            <i class="ph ph-fire"></i>
+            <span>Trending</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('saved')">
+            <i class="ph ph-bookmark"></i>
+            <span>Save</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('profile')">
+            <i class="ph ph-user"></i>
+            <span>Profile</span>
+        </div>
+    </nav>
+
+    <!-- Side Drawer -->
+    <div class="drawer-overlay" id="drawer-overlay"></div>
+    <aside class="drawer" id="drawer">
+        <div class="drawer-header">
+            <h2 style="font-size: 1.3rem; color: white;">Mr Ahmad Prompts</h2>
+            <p style="font-size: 0.8rem; color: #aaa;">AI Image & Video Tools</p>
+        </div>
+        <div class="drawer-menu">
+            <div class="drawer-item" onclick="openTextPage('Privacy Policy')"><i class="ph ph-shield"></i> Privacy Policy</div>
+            <div class="drawer-item" onclick="openTextPage('Terms & Conditions')"><i class="ph ph-file-text"></i> Terms & Conditions</div>
+            <div class="drawer-item" onclick="openTextPage('Contact Us')"><i class="ph ph-envelope"></i> Contact Us</div>
+            <div class="drawer-item" onclick="openTextPage('Support Us')"><i class="ph ph-coffee"></i> Support Us</div>
+        </div>
+        <div class="social-links" id="social-links-container">
+            <!-- Injected by JS -->
+        </div>
+    </aside>
+
+    <!-- Toast Notification -->
+    <div id="toast">Notification</div>
+</div>
+
+<!-- Firebase Logic -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+    import { getDatabase, ref, push, set, get, onValue, update, remove, query, orderByChild, equalTo, limitToLast } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+    // --- Config ---
+    const firebaseConfig = {
+        apiKey: "AIzaSyDX1z1mykaIoKT32tBHT3R9yjrkl9QdenE",
+        authDomain: "mrahmadprompts.firebaseapp.com",
+        databaseURL: "https://mrahmadprompts-default-rtdb.firebaseio.com",
+        projectId: "mrahmadprompts",
+        storageBucket: "mrahmadprompts.firebasestorage.app",
+        messagingSenderId: "717717028728",
+        appId: "1:717717028728:web:c25dbf4ca4d46842ead28d"
+    };
+
+    // --- Init ---
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    // --- State ---
+    let currentUser = null;
+    let allPosts = []; // Array of { id, ...data }
+    let savedPostIds = new Set();
+    let currentTab = 'home';
+    let appSettings = {};
+
+    // --- DOM Elements ---
+    const toastEl = document.getElementById('toast');
+    const drawer = document.getElementById('drawer');
+    const overlay = document.getElementById('drawer-overlay');
+    const searchBar = document.getElementById('search-bar');
+    const searchInput = document.getElementById('search-input');
+    
+    // --- Helper Functions ---
+    function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        setTimeout(() => toastEl.classList.remove('show'), 3000);
+    }
+
+    function formatDate(ts) {
+        if (!ts) return '';
+        return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    // --- Navigation & UI Control ---
+    window.switchTab = (tabName) => {
+        currentTab = tabName;
+        // Update Bottom Nav
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        document.querySelector(`.nav-item[onclick="switchTab('${tabName}')"]`).classList.add('active');
+
+        // Hide all views
+        document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+        
+        // Show target view
+        document.getElementById(`view-${tabName}`).classList.add('active');
+
+        // Logic refresh
+        if (tabName === 'home') renderPosts(allPosts, 'home-list');
+        if (tabName === 'trending') renderTrending();
+        if (tabName === 'saved') checkSavedView();
+        if (tabName === 'profile') checkProfileView();
+
+        // Close search if open
+        searchBar.classList.remove('show');
+        window.scrollTo(0,0);
+    };
+
+    // --- Data Fetching ---
+    function fetchPosts() {
+        const postsRef = ref(db, 'posts');
+        // Realtime listener
+        onValue(postsRef, (snapshot) => {
+            const data = snapshot.val();
+            allPosts = [];
+            if (data) {
+                Object.keys(data).forEach(key => {
+                    allPosts.push({ id: key, ...data[key] });
+                });
+                // Sort by createdAt desc
+                allPosts.sort((a, b) => b.createdAt - a.createdAt);
+            }
+            
+            document.getElementById('home-loader').classList.add('hidden');
+            document.getElementById('trending-loader').classList.add('hidden');
+            
+            // Re-render current view if needed
+            if (currentTab === 'home') renderPosts(allPosts, 'home-list');
+            if (currentTab === 'trending') renderTrending();
+            if (currentTab === 'saved') renderSaved();
+        });
+    }
+
+    function fetchSettings() {
+        onValue(ref(db, 'settings/links'), (snap) => {
+            appSettings = snap.val() || {};
+            renderSocialLinks();
+        });
+    }
+
+    // --- Rendering Logic ---
+    function renderPosts(posts, containerId) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+        
+        const emptyId = containerId === 'home-list' ? 'home-empty' : 
+                        containerId === 'trending-list' ? 'trending-empty' : 'saved-empty';
+        const emptyEl = document.getElementById(emptyId);
+
+        // Filter by search
+        const query = searchInput.value.toLowerCase();
+        const filtered = posts.filter(p => p.title.toLowerCase().includes(query));
+
+        if (filtered.length === 0) {
+            if(emptyEl) emptyEl.classList.remove('hidden');
+            return;
+        }
+        if(emptyEl) emptyEl.classList.add('hidden');
+
+        filtered.forEach(post => {
+            const isSaved = savedPostIds.has(post.id);
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.onclick = (e) => {
+                // Prevent click if clicking save button
+                if(e.target.closest('.save-btn')) return;
+                openDetail(post);
+            };
+
+            card.innerHTML = `
+                <div class="card-img-container">
+                    <img src="${post.imageUrl}" class="card-img" alt="${post.title}" loading="lazy" onerror="this.src='https://placehold.co/400x200?text=No+Image'">
+                    <button class="save-btn ${isSaved ? 'saved' : ''}" onclick="toggleSave('${post.id}')">
+                        <i class="ph ${isSaved ? 'ph-bookmark-simple-fill' : 'ph-bookmark-simple'}"></i>
+                    </button>
+                </div>
+                <div class="card-content">
+                    <div class="card-title">${post.title}</div>
+                    <div class="card-meta">
+                        <span>${formatDate(post.createdAt)}</span>
+                        ${post.isTrending ? '<span style="color:var(--primary); font-size:0.7rem;"><i class="ph ph-fire-simple-fill"></i> Trending</span>' : ''}
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function renderTrending() {
+        const trendingPosts = allPosts.filter(p => p.isTrending);
+        renderPosts(trendingPosts, 'trending-list');
+    }
+
+    function renderSaved() {
+        if (!currentUser) return;
+        const savedPosts = allPosts.filter(p => savedPostIds.has(p.id));
+        renderPosts(savedPosts, 'saved-list');
+    }
+
+    // --- Detail View ---
+    function openDetail(post) {
+        const detailView = document.getElementById('view-detail');
+        const container = document.getElementById('detail-content');
+        
+        // Hide other views, show detail
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        detailView.classList.add('active');
+
+        const isVideo = post.postType === 'video' || post.postType === 'both';
+        
+        let videoSection = '';
+        if (isVideo) {
+            videoSection = `
+                <div style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px;">
+                    <h3 style="margin-bottom: 8px;">Video Prompt</h3>
+                    <div class="prompt-box">
+                        <div class="prompt-text">${post.videoPromptText || 'No video prompt available.'}</div>
+                        <button class="btn btn-outline btn-block" onclick="copyText('${(post.videoPromptText || '').replace(/'/g, "\\'")}')">
+                            <i class="ph ph-copy"></i> Copy Video Prompt
+                        </button>
+                    </div>
+                    ${post.videoToolLink ? `
+                        <a href="${post.videoToolLink}" target="_blank" class="btn btn-primary btn-block">
+                            <i class="ph ph-video-camera"></i> Generate Video
+                        </a>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        container.innerHTML = `
+            <img src="${post.imageUrl}" class="detail-img" alt="${post.title}" onerror="this.src='https://placehold.co/400x200?text=Error'">
+            <h1 style="font-size: 1.4rem; line-height: 1.3;">${post.title}</h1>
+            <p style="color: var(--text-sec); font-size: 0.9rem; margin-top: 4px;">${formatDate(post.createdAt)}</p>
+            
+            <div class="prompt-box">
+                <div class="prompt-text">${post.promptText}</div>
+            </div>
+
+            <div class="action-grid">
+                <button class="btn btn-outline" onclick="copyText('${(post.promptText || '').replace(/'/g, "\\'")}')">
+                    <i class="ph ph-copy"></i> Copy Prompt
+                </button>
+                <a href="${post.toolLink}" target="_blank" class="btn btn-primary" style="text-decoration:none;">
+                    <i class="ph ph-magic-wand"></i> Generate
+                </a>
+            </div>
+
+            ${videoSection}
+        `;
+        window.scrollTo(0,0);
+    }
+
+    document.getElementById('btn-back').onclick = () => {
+        // Return to previous tab
+        switchTab(currentTab);
+    };
+
+    window.copyText = (text) => {
+        navigator.clipboard.writeText(text).then(() => {
+            showToast('Prompt copied to clipboard!');
+        }).catch(() => {
+            // Fallback
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Prompt copied!');
+        });
+    };
+
+    // --- Save Logic ---
+    window.toggleSave = (postId) => {
+        if (!currentUser) {
+            showToast('Please login to save prompts');
+            switchTab('saved');
+            return;
+        }
+
+        const userSavedRef = ref(db, `users/${currentUser.uid}/saved/${postId}`);
+        
+        if (savedPostIds.has(postId)) {
+            // Remove
+            remove(userSavedRef).then(() => {
+                showToast('Removed from Saved');
+            });
+        } else {
+            // Add
+            set(userSavedRef, { savedAt: Date.now() }).then(() => {
+                showToast('Saved to your collection');
+            });
+        }
+    };
+
+    // --- Auth Logic ---
+    function checkSavedView() {
+        const authUi = document.getElementById('auth-ui');
+        const savedContent = document.getElementById('saved-content');
+        
+        if (currentUser) {
+            authUi.classList.add('hidden');
+            savedContent.classList.remove('hidden');
+            renderSaved();
+        } else {
+            authUi.classList.remove('hidden');
+            savedContent.classList.add('hidden');
+        }
+    }
+
+    function checkProfileView() {
+        const loggedIn = document.getElementById('profile-logged-in');
+        const loggedOut = document.getElementById('profile-logged-out');
+
+        if (currentUser) {
+            loggedIn.classList.remove('hidden');
+            loggedOut.classList.add('hidden');
+            document.getElementById('profile-name-display').innerText = currentUser.displayName || 'User';
+            document.getElementById('profile-email-display').innerText = currentUser.email;
+        } else {
+            loggedIn.classList.add('hidden');
+            loggedOut.classList.remove('hidden');
+        }
+    }
+
+    window.toggleAuthMode = (mode) => {
+        if(mode === 'signup') {
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('signup-form').classList.remove('hidden');
+        } else {
+            document.getElementById('signup-form').classList.add('hidden');
+            document.getElementById('login-form').classList.remove('hidden');
+        }
+    };
+
+    // Firebase Auth Listeners
+    onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        if (user) {
+            // Listen to saved posts
+            const savedRef = ref(db, `users/${user.uid}/saved`);
+            onValue(savedRef, (snap) => {
+                savedPostIds = new Set();
+                const data = snap.val();
+                if(data) {
+                    Object.keys(data).forEach(k => savedPostIds.add(k));
+                }
+                // Refresh UI
+                if(currentTab === 'saved') renderSaved();
+                if(currentTab === 'home') renderPosts(allPosts, 'home-list'); // update icons
+                if(currentTab === 'trending') renderTrending();
+            });
+
+            // Get profile data (theme etc)
+            get(ref(db, `users/${user.uid}/profile`)).then(snap => {
+                const pData = snap.val();
+                if(pData && pData.theme) applyTheme(pData.theme);
+            });
+
+        } else {
+            savedPostIds = new Set();
+            if(currentTab === 'saved') checkSavedView();
+            if(currentTab === 'profile') checkProfileView();
+            // Reset UI icons
+            if(currentTab === 'home') renderPosts(allPosts, 'home-list');
+        }
+    });
+
+    // Login Action
+    document.getElementById('btn-login').onclick = () => {
+        const email = document.getElementById('login-email').value;
+        const pass = document.getElementById('login-password').value;
+        if(!email || !pass) return showToast('Please fill all fields');
+        
+        signInWithEmailAndPassword(auth, email, pass)
+            .then(() => {
+                showToast('Welcome back!');
+                // Auto render happens in onAuthStateChanged
+            })
+            .catch(err => showToast(err.message));
+    };
+
+    // Signup Action
+    document.getElementById('btn-signup').onclick = () => {
+        const name = document.getElementById('signup-name').value;
+        const email = document.getElementById('signup-email').value;
+        const pass = document.getElementById('signup-password').value;
+        if(!name || !email || !pass) return showToast('Please fill all fields');
+
+        createUserWithEmailAndPassword(auth, email, pass)
+            .then((res) => {
+                // Update display name
+                updateProfile(res.user, { displayName: name });
+                // Set initial profile
+                set(ref(db, `users/${res.user.uid}/profile`), { name: name, theme: 'dark' });
+                showToast('Account created!');
+            })
+            .catch(err => showToast(err.message));
+    };
+
+    // Logout Action
+    document.getElementById('btn-logout').onclick = () => {
+        signOut(auth).then(() => {
+            showToast('Logged out');
+            switchTab('home');
+        });
+    };
+
+    // Edit Name
+    document.getElementById('btn-edit-name').onclick = () => {
+        const newName = prompt("Enter new name:", currentUser.displayName);
+        if(newName) {
+            updateProfile(currentUser, { displayName: newName }).then(() => {
+                update(ref(db, `users/${currentUser.uid}/profile`), { name: newName });
+                checkProfileView();
+                showToast('Name updated');
+            });
+        }
+    };
+
+    // Toggle Theme
+    document.getElementById('btn-toggle-theme').onclick = () => {
+        // In this MVP we just toggle a simple class or variable, locally + DB
+        // Currently style is hardcoded to dark/blue as per request, 
+        // but let's say "Blue" theme makes primary color distinct.
+        // For now, let's just toast functionality placeholder or toggle primary color
+        const root = document.documentElement;
+        const currentPrimary = getComputedStyle(root).getPropertyValue('--primary').trim();
+        
+        let newTheme = 'dark';
+        if(currentPrimary === '#2979ff') {
+            // Switch to a purple accent for example, or just reload preference
+             root.style.setProperty('--primary', '#00e5ff'); // Cyan
+             newTheme = 'cyan';
+        } else {
+             root.style.setProperty('--primary', '#2979ff'); // Blue
+             newTheme = 'blue';
+        }
+        
+        if(currentUser) {
+            update(ref(db, `users/${currentUser.uid}/profile`), { theme: newTheme });
+        }
+        showToast(`Theme updated to ${newTheme}`);
+    };
+    
+    function applyTheme(theme) {
+        const root = document.documentElement;
+        if (theme === 'cyan') root.style.setProperty('--primary', '#00e5ff');
+        else root.style.setProperty('--primary', '#2979ff');
+    }
+
+    // --- Search ---
+    document.getElementById('search-toggle-btn').onclick = () => {
+        searchBar.classList.toggle('show');
+        if(searchBar.classList.contains('show')) searchInput.focus();
+    };
+
+    document.getElementById('search-clear').onclick = () => {
+        searchInput.value = '';
+        renderCurrentList();
+        searchBar.classList.remove('show');
+    };
+
+    searchInput.addEventListener('input', () => {
+        renderCurrentList();
+    });
+
+    function renderCurrentList() {
+        if(currentTab === 'home') renderPosts(allPosts, 'home-list');
+        if(currentTab === 'trending') renderTrending();
+        if(currentTab === 'saved') renderSaved();
+    }
+
+    // --- Drawer & Static Pages ---
+    document.getElementById('menu-btn').onclick = () => {
+        drawer.classList.add('open');
+        overlay.classList.add('open');
+    };
+
+    overlay.onclick = () => {
+        drawer.classList.remove('open');
+        overlay.classList.remove('open');
+    };
+
+    window.openTextPage = (title) => {
+        drawer.classList.remove('open');
+        overlay.classList.remove('open');
+        
+        // Mock Content
+        const textContent = {
+            'Privacy Policy': `<p>Your privacy is important to us. We collect email addresses only for authentication.</p>`,
+            'Terms & Conditions': `<p>By using Mr Ahmad Prompts, you agree to treat others with respect and not scrape our content.</p>`,
+            'Contact Us': `<p>Email us at: support@mrahmadprompts.com</p>`,
+            'Support Us': `<p>If you like this app, please share it with your friends!</p>`
+        };
+
+        document.getElementById('text-page-title').innerText = title;
+        document.getElementById('text-page-body').innerHTML = textContent[title] || '<p>Content coming soon.</p>';
+        
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById('view-text').classList.add('active');
+    };
+
+    document.getElementById('btn-back-text').onclick = () => {
+        switchTab(currentTab);
+    };
+
+    function renderSocialLinks() {
+        const container = document.getElementById('social-links-container');
+        container.innerHTML = '';
+        
+        const map = {
+            youtube: 'ph-youtube-logo',
+            facebook: 'ph-facebook-logo',
+            tiktok: 'ph-tiktok-logo',
+            whatsapp: 'ph-whatsapp-logo',
+            email: 'ph-envelope-simple'
+        };
+
+        Object.keys(appSettings).forEach(key => {
+            if(appSettings[key] && map[key]) {
+                const a = document.createElement('a');
+                a.href = key === 'email' ? `mailto:${appSettings[key]}` : appSettings[key];
+                a.target = '_blank';
+                a.className = 'social-icon';
+                a.innerHTML = `<i class="ph ${map[key]}"></i>`;
+                container.appendChild(a);
+            }
+        });
+    }
+
+    // --- Initialize ---
+    fetchPosts();
+    fetchSettings();
+
+</script>
+</body>
+</html>
