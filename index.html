@@ -9,6 +9,10 @@
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
+    <!-- Ad Scripts -->
+    <script src="https://pl28742117.effectivegatecpm.com/71/df/e0/71dfe027b7d0f8a2b0892097c5deb639.js"></script>
+    <script src="https://pl28742155.effectivegatecpm.com/8d/d2/dc/8dd2dc8e0ff2949d82b110f50f4f0047.js"></script>
+
     <style>
         :root {
             --primary: #2979ff;
@@ -234,9 +238,10 @@
             justify-content: center;
             gap: 8px;
             font-size: 0.9rem;
-            transition: opacity 0.2s;
+            transition: all 0.2s;
+            text-decoration: none; /* For 'a' tags styled as buttons */
         }
-        .btn:active { opacity: 0.7; }
+        .btn:active { opacity: 0.7; transform: scale(0.98); }
         .btn-primary { background: var(--primary); color: white; }
         .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
         .btn-block { width: 100%; }
@@ -683,6 +688,21 @@
         return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
     }
 
+    // --- Smart Link Logic ---
+    const smartLinkUrl = "https://www.effectivegatecpm.com/ern60rpb?key=38452ffec06f2a6669bbdb63dd9c5556";
+    
+    window.handleSmartClick = (element, originalActionCallback) => {
+        // Check if ad was already shown for this button
+        if(element.dataset.adShown === 'true') {
+            originalActionCallback();
+        } else {
+            // Mark as shown so next click performs original action
+            element.dataset.adShown = 'true';
+            // Open Smart Link
+            window.open(smartLinkUrl, '_blank');
+        }
+    };
+
     // --- Navigation & UI Control ---
     window.switchTab = (tabName) => {
         currentTab = tabName;
@@ -811,23 +831,26 @@
         
         let videoSection = '';
         if (isVideo) {
+            const safeVideoPrompt = (post.videoPromptText || '').replace(/'/g, "\\'").replace(/\n/g, "\\n").replace(/"/g, "&quot;");
             videoSection = `
                 <div style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px;">
                     <h3 style="margin-bottom: 8px;">Video Prompt</h3>
                     <div class="prompt-box">
                         <div class="prompt-text">${post.videoPromptText || 'No video prompt available.'}</div>
-                        <button class="btn btn-outline btn-block" onclick="copyText('${(post.videoPromptText || '').replace(/'/g, "\\'")}')">
+                        <button class="btn btn-outline btn-block" onclick="handleSmartClick(this, () => copyText('${safeVideoPrompt}', this))">
                             <i class="ph ph-copy"></i> Copy Video Prompt
                         </button>
                     </div>
                     ${post.videoToolLink ? `
-                        <a href="${post.videoToolLink}" target="_blank" class="btn btn-primary btn-block">
+                        <a href="javascript:void(0)" onclick="handleSmartClick(this, () => window.open('${post.videoToolLink}', '_blank'))" class="btn btn-primary btn-block">
                             <i class="ph ph-video-camera"></i> Generate Video
                         </a>
                     ` : ''}
                 </div>
             `;
         }
+
+        const safePrompt = (post.promptText || '').replace(/'/g, "\\'").replace(/\n/g, "\\n").replace(/"/g, "&quot;");
 
         container.innerHTML = `
             <img src="${post.imageUrl}" class="detail-img" alt="${post.title}" onerror="this.src='https://placehold.co/400x200?text=Error'">
@@ -839,10 +862,10 @@
             </div>
 
             <div class="action-grid">
-                <button class="btn btn-outline" onclick="copyText('${(post.promptText || '').replace(/'/g, "\\'")}')">
+                <button class="btn btn-outline" onclick="handleSmartClick(this, () => copyText('${safePrompt}', this))">
                     <i class="ph ph-copy"></i> Copy Prompt
                 </button>
-                <a href="${post.toolLink}" target="_blank" class="btn btn-primary" style="text-decoration:none;">
+                <a href="javascript:void(0)" onclick="handleSmartClick(this, () => window.open('${post.toolLink}', '_blank'))" class="btn btn-primary" style="text-decoration:none;">
                     <i class="ph ph-magic-wand"></i> Generate
                 </a>
             </div>
@@ -857,19 +880,47 @@
         switchTab(currentTab);
     };
 
-    window.copyText = (text) => {
-        navigator.clipboard.writeText(text).then(() => {
-            showToast('Prompt copied to clipboard!');
-        }).catch(() => {
-            // Fallback
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            showToast('Prompt copied!');
-        });
+    window.copyText = (text, btn) => {
+        // Fallback for iframe/webview restrictions
+        const copyToClipboardFallback = (str) => {
+             const el = document.createElement('textarea');
+             el.value = str;
+             document.body.appendChild(el);
+             el.select();
+             document.execCommand('copy');
+             document.body.removeChild(el);
+        };
+
+        // Try modern API first, then fallback
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+             navigator.clipboard.writeText(text).catch(() => copyToClipboardFallback(text));
+        } else {
+             copyToClipboardFallback(text);
+        }
+
+        // Button Green Feedback Logic
+        if(btn) {
+            const originalHTML = btn.innerHTML;
+            const originalBg = btn.style.background;
+            const originalColor = btn.style.color;
+            const originalBorder = btn.style.borderColor;
+            
+            // Set Green Success State
+            btn.style.background = 'var(--success)';
+            btn.style.borderColor = 'var(--success)';
+            btn.style.color = 'white';
+            btn.innerHTML = '<i class="ph ph-check"></i> Copied!';
+            
+            // Revert after 2 seconds
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.style.background = originalBg;
+                btn.style.color = originalColor;
+                btn.style.borderColor = originalBorder;
+            }, 2000);
+        } else {
+             showToast('Prompt copied!');
+        }
     };
 
     // --- Save Logic ---
